@@ -11,6 +11,12 @@ const addButton = document.getElementById("add-button");
 const addMessage = document.getElementById("add-message");
 const listArea = document.getElementById("list");
 const deleteButton = document.getElementById("delete-button");
+const editDetails = document.getElementById("edit-details");
+const editName = document.getElementById("edit-name");
+const editDate = document.getElementById("edit-date");
+const editTime = document.getElementById("edit-time");
+const editButton = document.getElementById("edit-button");
+const editMessage = document.getElementById("edit-message");
 
 // いま詳細画面に出している記念日（削除のときに使う）
 let currentItem = null;
@@ -137,6 +143,13 @@ function showList() {
 // 詳細画面を出す
 function showDetail(a) {
   currentItem = a;
+
+  // 編集フォームに、いまの値を入れておく（フォームは閉じておく）
+  editName.value = a.name;
+  editDate.value = a.date;
+  editTime.value = a.time;
+  editMessage.textContent = "";
+  editDetails.open = false;
   const start = makeStartDate(a.date, a.time);
   const now = new Date();
   detailName.innerHTML =
@@ -196,6 +209,38 @@ addButton.addEventListener("click", function () {
   addMessage.textContent = "";
   addDetails.open = false;
   renderList();
+});
+
+// ---------- 編集 ----------
+
+// 「保存する」ボタンが押されたとき
+editButton.addEventListener("click", function () {
+  if (currentItem === null) {
+    return;
+  }
+  const dateValue = editDate.value;
+  const timeValue = editTime.value;
+
+  // どちらかが空なら、メッセージを出して終了
+  if (dateValue === "" || timeValue === "") {
+    editMessage.textContent = "日付と時刻を入力してください";
+    return;
+  }
+
+  // 記念日が未来の日時のときは、保存しない
+  if (makeStartDate(dateValue, timeValue) > new Date()) {
+    editMessage.textContent = "記念日が未来の日時になっています";
+    return;
+  }
+
+  const updated = updateAnniversary(currentItem.id, editName.value, dateValue, timeValue);
+  if (updated === null) {
+    editMessage.textContent = "この記念日が見つかりませんでした";
+    return;
+  }
+
+  // 詳細を描き直す（新しい値に入れ替わり、フォームも閉じる）
+  showDetail(updated);
 });
 
 // ---------- 削除 ----------
